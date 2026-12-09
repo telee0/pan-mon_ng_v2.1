@@ -16,6 +16,7 @@ Quick Start:
 
 1. Pure JS http://127.0.0.1:8000
 2. JS + Python backend http://127.0.0.1:8000/py
-3. Browser extension
-
-   Load unpack the project folder
+3. Browser extension chrome://extensions or brave://extensions/
+    - Developer mode
+    - Load unpacked from the repo folder
+    - Extension visible at the browser corner, click to run
