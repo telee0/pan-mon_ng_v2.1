@@ -1,9 +1,10 @@
 # PAN Monitor NG — Multi-Firewall Telemetry Dashboard
-File:    main.py
-Purpose: FastAPI application server, WebSocket telemetry broadcaster, and firewall inventory API.
-Version: 2.1.0 [Dec 9, 2026]
-Author:  Terence Lee <telee.hk@gmail.com>
+<br>File:    main.py
+<br>Purpose: FastAPI application server, WebSocket telemetry broadcaster, and firewall inventory API.
+<br>Version: 2.1.0 [Dec 9, 2026]
+<br>Author:  Terence Lee <telee.hk@gmail.com>
 
+<p>
 Quick Start:
     pip install -r requirements.txt
     uvicorn main:app --host 127.0.0.1 --port 8000
