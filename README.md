@@ -1,5 +1,4 @@
-"""
-PAN Monitor NG — Multi-Firewall Telemetry Dashboard
+# PAN Monitor NG — Multi-Firewall Telemetry Dashboard
 File:    main.py
 Purpose: FastAPI application server, WebSocket telemetry broadcaster, and firewall inventory API.
 Version: 2.1.0 [Dec 9, 2026]
@@ -10,7 +9,8 @@ Quick Start:
     uvicorn main:app --host 127.0.0.1 --port 8000
     # Optional custom config: PANMON_CONFIG=/path/to/custom.yaml uvicorn main:app --host 127.0.0.1 --port 8000
     # Open http://127.0.0.1:8000 (Pure JS mode) or http://127.0.0.1:8000/py (Python backend mode)
-"""
+
+---
 
 3-way execution
 
