@@ -1,0 +1,5 @@
+polling:
+  interval_seconds: 1.5
+  history_window: 120
+  active_slots: 2
+firewalls: []

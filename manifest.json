@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "PAN Monitor NG",
+  "version": "2.1.0",
+  "description": "Real-time Multi-Firewall PAN-OS Telemetry & AI Anomaly Dashboard",
+  "icons": {
+    "48": "static/pan-emblem.png",
+    "128": "static/pan-emblem.png"
+  },
+  "action": {
+    "default_title": "Open PAN Monitor NG",
+    "default_icon": {
+      "48": "static/pan-emblem.png"
+    }
+  },
+  "background": {
+    "service_worker": "extension/background.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}

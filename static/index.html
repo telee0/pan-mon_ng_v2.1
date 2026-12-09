@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!--
+    PAN Monitor NG — Multi-Firewall Telemetry Dashboard
+    File:    static/index.html
+    Purpose: Multi-panel dashboard layout and 3-theme (Dark, Light, PAN) CSS variable system.
+    Version: 2.1.0 [Dec 9, 2026]
+    Author:  Terence Lee <telee.hk@gmail.com>
+
+    Quick Start:
+      Served at / by main.py (start server via: uvicorn main:app --host 127.0.0.1 --port 8000)
+  -->
+  <title>PAN Monitor NG | Multi-Firewall Telemetry</title>
+
+  <!-- Local Official Logo Favicon -->
+  <link rel="icon" type="image/png" href="/static/pan-emblem.png" />
+
+  <!-- MV3 CSP-Compliant Local Scripts (No inline JS, no remote CDNs) -->
+  <script src="/static/theme-init.js"></script>
+  <script src="/static/vendor/tailwindcss.js"></script>
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/vendor/plotly-2.35.2.min.js"></script>
+  <script src="/static/vendor/html2canvas.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       3-THEME DESIGN SYSTEM: Dark (NOC), Light (Daylight), and PAN Strata
+       ===================================================================== */
+    :root, html.theme-dark {
+      color-scheme: dark;
+      --bg-page: #060b16;
+      --bg-header: rgba(11, 18, 33, 0.92);
+      --bg-card: #0f172a;
+      --bg-card-elevated: #131d33;
+      --bg-sub: #09101f;
+      --bg-control: #1e293b;
+      --bg-control-hover: #334155;
+      --border-main: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #22d3ee;
+      --accent-solid: #0891b2;
+      --accent-solid-hover: #06b6d4;
+      --accent-soft: rgba(34, 211, 238, 0.14);
+      --accent-border: rgba(34, 211, 238, 0.38);
+      --accent-secondary: #fbbf24;
+      --kpi-emerald: #34d399;
+      --kpi-purple: #c084fc;
+      --badge-text-zero: #475569;
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      --status-ok-bg: rgba(6, 78, 59, 0.65);
+      --status-ok-text: #34d399;
+      --status-ok-border: #065f46;
+      --status-warn-bg: rgba(120, 53, 15, 0.65);
+      --status-warn-text: #fbbf24;
+      --status-warn-border: #92400e;
+      --status-crit-bg: rgba(136, 19, 55, 0.65);
+      --status-crit-text: #fb7185;
+      --status-crit-border: #9f1239;
+    }
+
+    html.theme-light {
+      color-scheme: light;
+      --bg-page: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-card-elevated: #ffffff;
+      --bg-sub: #f8fafc;
+      --bg-control: #eef2f6;
+      --bg-control-hover: #e2e8f0;
+      --border-main: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-solid: #0284c7;
+      --accent-solid-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --accent-border: rgba(2, 132, 199, 0.32);
+      --accent-secondary: #b45309;
+      --kpi-emerald: #047857;
+      --kpi-purple: #7e22ce;
+      --badge-text-zero: #94a3b8;
+      --card-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.07);
+      --status-ok-bg: #ecfdf5;
+      --status-ok-text: #047857;
+      --status-ok-border: #a7f3d0;
+      --status-warn-bg: #fffbeb;
+      --status-warn-text: #b45309;
+      --status-warn-border: #fde68a;
+      --status-crit-bg: #fff1f2;
+      --status-crit-text: #be123c;
+      --status-crit-border: #fecdd3;
+    }
+
+    html.theme-pan {
+      color-scheme: light;
+      --bg-page: #f7f4f1;
+      --bg-header: rgba(255, 252, 249, 0.95);
+      --bg-card: #ffffff;
+      --bg-card-elevated: #ffffff;
+      --bg-sub: #f5f1ed;
+      --bg-control: #efeae5;
+      --bg-control-hover: #e4ddd6;
+      --border-main: #e5ded7;
+      --border-strong: #cfc5bc;
+      --text-primary: #18181b;
+      --text-secondary: #3f3f46;
+      --text-muted: #71717a;
+      --accent: #e04318;
+      --accent-solid: #fa582d;
+      --accent-solid-hover: #e04318;
+      --accent-soft: rgba(250, 88, 45, 0.11);
+      --accent-border: rgba(250, 88, 45, 0.38);
+      --accent-secondary: #0e7490;
+      --kpi-emerald: #047857;
+      --kpi-purple: #7e22ce;
+      --badge-text-zero: #a1a1aa;
+      --card-shadow: 0 4px 18px -3px rgba(24, 24, 27, 0.07);
+      --status-ok-bg: #ecfdf5;
+      --status-ok-text: #047857;
+      --status-ok-border: #a7f3d0;
+      --status-warn-bg: #fff7ed;
+      --status-warn-text: #c2410c;
+      --status-warn-border: #fed7aa;
+      --status-crit-bg: #fff1f2;
+      --status-crit-text: #be123c;
+      --status-crit-border: #fecdd3;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+    .app-header {
+      background-color: var(--bg-header);
+      border-color: var(--border-main);
+    }
+    .app-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-main);
+      box-shadow: var(--card-shadow);
+    }
+    .app-sub {
+      background-color: var(--bg-sub);
+      border-color: var(--border-main);
+    }
+    .app-control {
+      background-color: var(--bg-control);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .app-control:hover {
+      background-color: var(--bg-control-hover);
+    }
+    .app-input {
+      background-color: var(--bg-sub);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .app-input:focus {
+      border-color: var(--accent);
+    }
+    .app-option {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+    }
+    .app-border {
+      border-color: var(--border-main);
+    }
+    .app-divider > :not([hidden]) ~ :not([hidden]) {
+      border-top-width: 1px;
+      border-color: var(--border-main);
+    }
+    .app-checkbox {
+      accent-color: var(--accent-solid);
+    }
+    .text-primary-theme { color: var(--text-primary); }
+    .text-secondary-theme { color: var(--text-secondary); }
+    .text-muted-theme { color: var(--text-muted); }
+    .text-accent-theme { color: var(--accent); }
+    .text-accent2-theme { color: var(--accent-secondary); }
+    .text-kpi-emerald { color: var(--kpi-emerald); }
+    .text-kpi-purple { color: var(--kpi-purple); }
+    .bg-accent-soft {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .btn-accent-solid {
+      background-color: var(--accent-solid);
+      color: #ffffff;
+    }
+    .btn-accent-solid:hover {
+      background-color: var(--accent-solid-hover);
+    }
+    .status-badge-ok {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border-color: var(--status-ok-border);
+    }
+    .status-badge-warn {
+      background-color: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      border-color: var(--status-warn-border);
+    }
+    .status-badge-crit {
+      background-color: var(--status-crit-bg);
+      color: var(--status-crit-text);
+      border-color: var(--status-crit-border);
+    }
+    .logo-status-online {
+      filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.85));
+      animation: logoPulse 2.4s infinite ease-in-out;
+    }
+    .logo-status-offline {
+      filter: grayscale(100%) brightness(0.75) drop-shadow(0 0 6px rgba(244, 63, 94, 0.75));
+      opacity: 0.7;
+    }
+    @keyframes logoPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.55));
+        transform: scale(1);
+      }
+      50% {
+        filter: drop-shadow(0 0 11px rgba(16, 185, 129, 0.95));
+        transform: scale(1.05);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans transition-colors duration-200">
+  <!-- Top Navbar -->
+  <header class="app-header border-b backdrop-blur px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20 transition-colors">
+    <div class="flex items-center gap-1.5">
+      <!-- Official PAN Emblem (Acts as Live Stream Status Indicator) -->
+      <div
+        id="ws-indicator"
+        class="logo-status-offline flex items-center justify-center shrink-0 transition-all duration-300"
+        style="width: 34px; height: 34px;"
+        title="Connecting..."
+      >
+        <img
+          src="/static/pan-emblem.png"
+          alt="Palo Alto Networks Logo"
+          style="height: 23px; width: auto; max-width: none; object-fit: contain;"
+          class="select-none"
+        />
+      </div>
+
+      <h1 class="text-xl font-bold tracking-tight text-primary-theme">
+        PAN Monitor <span class="text-accent-theme">NG</span>
+      </h1>
+      <span class="ml-1.5 text-xs bg-accent-soft px-2.5 py-0.5 rounded-full border font-medium" id="inventory-count">
+        0 Firewalls
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 text-sm">
+      <span id="ws-status" class="text-muted-theme hidden md:inline mr-2">Connecting...</span>
+
+      <!-- Active Slot Count Control -->
+      <div class="app-control flex items-center border rounded px-2 py-1 text-xs">
+        <span class="text-muted-theme mr-1.5">Panels:</span>
+        <select id="slot-count-select" class="bg-transparent text-primary-theme font-semibold outline-none cursor-pointer">
+          <option value="1" class="app-option">1 Panel</option>
+          <option value="2" selected class="app-option">2 Side-by-Side</option>
+          <option value="3" class="app-option">3 Panels</option>
+          <option value="4" class="app-option">4 Panels</option>
+        </select>
+      </div>
+
+      <!-- AI Analyzer Global Toggle -->
+      <button id="ai-toggle-btn" type="button" class="btn-accent-solid px-3 py-1.5 rounded border border-transparent text-xs font-medium transition">
+        AI Analyzer: ON
+      </button>
+
+      <button id="pause-btn" type="button" class="app-control px-3 py-1.5 rounded border text-xs font-medium transition">
+        Pause Stream
+      </button>
+
+      <button id="manage-fw-btn" type="button" class="app-control px-3 py-1.5 rounded border text-xs font-medium transition">
+        Manage Firewalls
+      </button>
+
+      <!-- Minimalist 3-Circle Color Theme Swatches -->
+      <div class="app-sub inline-flex items-center gap-2 rounded-full px-2.5 py-1.5 border" role="group" aria-label="Color Theme">
+        <button
+          id="theme-btn-dark"
+          type="button"
+          data-theme="dark"
+          title="Dark Mode (NOC)"
+          aria-label="Dark Mode"
+          class="w-4 h-4 rounded-full bg-[#090d16] border border-slate-500 transition-transform"
+        ></button>
+        <button
+          id="theme-btn-light"
+          type="button"
+          data-theme="light"
+          title="Light Mode"
+          aria-label="Light Mode"
+          class="w-4 h-4 rounded-full bg-white border border-slate-400 transition-transform"
+        ></button>
+        <button
+          id="theme-btn-pan"
+          type="button"
+          data-theme="pan"
+          title="Palo Alto Networks Theme"
+          aria-label="Palo Alto Networks Theme"
+          class="w-4 h-4 rounded-full bg-[#fa582d] border border-[#ff8a6b] transition-transform"
+        ></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Firewall Panels Container -->
+  <main id="panels-grid" class="p-6 grid grid-cols-1 xl:grid-cols-2 gap-6"></main>
+
+  <!-- Firewall Inventory & Add Modal -->
+  <div id="inv-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="app-card border rounded-xl p-6 w-full max-w-2xl shadow-2xl flex flex-col gap-5 max-h-[90vh]">
+      <div class="app-border flex justify-between items-center border-b pb-3">
+        <h2 class="text-lg font-bold text-primary-theme">Firewall Access Inventory</h2>
+        <button id="close-inv-btn" type="button" class="text-muted-theme hover:text-primary-theme text-xl">&times;</button>
+      </div>
+
+      <!-- Existing List -->
+      <div class="app-border app-divider overflow-y-auto max-h-48 border rounded-lg" id="inventory-list"></div>
+
+      <!-- Add New Form -->
+      <form id="add-fw-form" class="app-border space-y-3 text-sm border-t pt-4">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-accent-theme">+ Add New PAN-OS Firewall</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-muted-theme text-xs mb-1">Display Name</label>
+            <input type="text" name="name" required placeholder="e.g., Tokyo Core FW-04" class="app-input w-full border rounded px-3 py-1.5 outline-none" />
+          </div>
+          <div>
+            <label class="block text-muted-theme text-xs mb-1">Management IP / Hostname</label>
+            <input type="text" name="hostname" required placeholder="10.137.124.34" class="app-input w-full border rounded px-3 py-1.5 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-muted-theme text-xs mb-1">Username</label>
+            <input type="text" name="username" value="admin" class="app-input w-full border rounded px-3 py-1.5 outline-none" />
+          </div>
+          <div>
+            <label class="block text-muted-theme text-xs mb-1">Password</label>
+            <input type="password" name="password" placeholder="••••••••" class="app-input w-full border rounded px-3 py-1.5 outline-none" />
+          </div>
+          <div>
+            <label class="block text-muted-theme text-xs mb-1">API Key (Optional)</label>
+            <input type="text" name="api_key" placeholder="LUFRPT1..." class="app-input w-full border rounded px-3 py-1.5 outline-none" />
+          </div>
+        </div>
+
+        <!-- Self-Signed Certificate Helper Banner (Shown on TLS block in Extension mode) -->
+        <div id="tls-cert-banner" class="hidden rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs space-y-2">
+          <div class="font-semibold text-amber-400">
+            Self-Signed Firewall Certificate Detected
+          </div>
+          <p class="text-secondary-theme leading-relaxed">
+            Chrome requires trusting the firewall's HTTPS certificate before the extension can poll telemetry. Click below to open the firewall login page, choose <strong>Advanced &rarr; Proceed</strong>, then click <strong>Add Firewall</strong> again.
+          </p>
+          <div>
+            <a
+              id="tls-cert-open-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 rounded bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition"
+            >
+              Open Firewall Login Page &nearr;
+            </a>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <label id="save-config-label" class="flex items-center gap-2 text-xs text-secondary-theme cursor-pointer">
+            <input type="checkbox" name="save_to_config" checked class="app-checkbox rounded" />
+            Save permanently to config.yaml
+          </label>
+          <button type="submit" class="btn-accent-solid px-4 py-1.5 rounded font-medium text-xs transition">
+            Add Firewall
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/transport-loader.js"></script>
+</body>
+</html>
