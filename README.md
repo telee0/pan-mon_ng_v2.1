@@ -4,12 +4,11 @@
 <br>Version: 2.1.0 [Dec 9, 2026]
 <br>Author:  Terence Lee <telee.hk@gmail.com>
 
-<p>
 Quick Start:
-    pip install -r requirements.txt
-    uvicorn main:app --host 127.0.0.1 --port 8000
-    # Optional custom config: PANMON_CONFIG=/path/to/custom.yaml uvicorn main:app --host 127.0.0.1 --port 8000
-    # Open http://127.0.0.1:8000 (Pure JS mode) or http://127.0.0.1:8000/py (Python backend mode)
+    <br>pip install -r requirements.txt
+    <br>uvicorn main:app --host 127.0.0.1 --port 8000
+    <br># Optional custom config: PANMON_CONFIG=/path/to/custom.yaml uvicorn main:app --host 127.0.0.1 --port 8000
+    <br># Open http://127.0.0.1:8000 (Pure JS mode) or http://127.0.0.1:8000/py (Python backend mode)
 
 ---
 
